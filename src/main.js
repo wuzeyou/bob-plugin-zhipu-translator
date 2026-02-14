@@ -139,7 +139,7 @@ function getLangName(langCode) {
 }
 
 function buildApiUrl() {
-  var baseUrl = ($option.apiUrl || "https://open.bigmodel.cn/api/paas/v4").replace(/\/+$/, "");
+  var baseUrl = ($option.apiUrl || "https://open.bigmodel.cn/api/coding/paas/v4").replace(/\/+$/, "");
   var path = $option.apiPath || "/chat/completions";
   if (path.charAt(0) !== "/") {
     path = "/" + path;
@@ -252,13 +252,16 @@ function SseParser() {
 SseParser.prototype.feed = function (text) {
   this.buffer += text;
   var events = [];
+  // 兼容 \r\n 和 \n 换行符，统一替换
+  var normalized = this.buffer.replace(/\r\n/g, "\n");
   // 按双换行分割事件
-  var parts = this.buffer.split("\n\n");
+  var parts = normalized.split("\n\n");
   // 最后一个可能是不完整的，保留在 buffer 中
   this.buffer = parts.pop() || "";
   for (var i = 0; i < parts.length; i++) {
-    var lines = parts[i].split("\n");
-    var eventData = null;
+    var part = parts[i].trim();
+    if (!part) continue;
+    var lines = part.split("\n");
     for (var j = 0; j < lines.length; j++) {
       var line = lines[j];
       if (line.indexOf("data: ") === 0) {
@@ -267,8 +270,8 @@ SseParser.prototype.feed = function (text) {
           events.push({ done: true });
         } else {
           try {
-            eventData = JSON.parse(data);
-            events.push({ done: false, data: eventData });
+            var parsed = JSON.parse(data);
+            events.push({ done: false, data: parsed });
           } catch (e) {
             // 忽略解析失败的行
             $log.error("SSE JSON parse error: " + e.message + " | data: " + data);
@@ -327,23 +330,22 @@ function handleStreamTranslate(query) {
         // 处理 thinking/reasoning 内容
         if (delta.reasoning_content) {
           thinkingText += delta.reasoning_content;
-          // 通过 thinkInfo 回调思考过程
           query.onStream({
             thinkInfo: { content: thinkingText },
-            toParagraphs: targetText ? [targetText] : [],
+            toParagraphs: [""],
           });
         }
 
         // 处理实际翻译内容
         if (delta.content) {
           targetText += delta.content;
-          var result = {
+          var streamResult = {
             toParagraphs: [targetText],
           };
           if (thinkingText) {
-            result.thinkInfo = { content: thinkingText };
+            streamResult.thinkInfo = { content: thinkingText };
           }
-          query.onStream(result);
+          query.onStream(streamResult);
         }
       }
     },
@@ -518,7 +520,7 @@ function pluginValidate(completion) {
   }
 
   // 用 models 接口验证 API Key
-  var baseUrl = ($option.apiUrl || "https://open.bigmodel.cn/api/paas/v4").replace(/\/+$/, "");
+  var baseUrl = ($option.apiUrl || "https://open.bigmodel.cn/api/coding/paas/v4").replace(/\/+$/, "");
   // 智谱的 models 接口路径
   var validateUrl = baseUrl.replace(/\/api\/paas\/v4$/, "") + "/api/paas/v4/models";
 

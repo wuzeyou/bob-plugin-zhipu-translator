@@ -24,11 +24,11 @@
       "identifier": "apiUrl",
       "type": "text",
       "title": "API Base URL",
-      "defaultValue": "https://open.bigmodel.cn/api/paas/v4",
-      "desc": "API 基础地址。标准版: https://open.bigmodel.cn/api/paas/v4 ；Coding Plan 等独立端点请自行填写。",
+      "defaultValue": "https://open.bigmodel.cn/api/coding/paas/v4",
+      "desc": "API 基础地址。Coding Plan: https://open.bigmodel.cn/api/coding/paas/v4 ；标准版: https://open.bigmodel.cn/api/paas/v4",
       "textConfig": {
         "type": "visible",
-        "placeholderText": "https://open.bigmodel.cn/api/paas/v4"
+        "placeholderText": "https://open.bigmodel.cn/api/coding/paas/v4"
       }
     },
     {
