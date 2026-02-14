@@ -1,0 +1,112 @@
+{
+  "identifier": "com.joewu.bob.zhipu-translator",
+  "version": "1.0.0",
+  "category": "translate",
+  "name": "智谱翻译",
+  "summary": "基于智谱 AI (Zhipu/GLM) API 的翻译插件，支持 Coding Plan 独立 Base URL、自定义模型、Thinking 模式开关等。",
+  "icon": "133",
+  "author": "Joe Wu",
+  "homepage": "https://github.com/nicewu/bob-plugin-zhipu-translator",
+  "minBobVersion": "1.15.0",
+  "options": [
+    {
+      "identifier": "apiKey",
+      "type": "text",
+      "title": "API Key",
+      "desc": "智谱 AI 的 API Key。在 open.bigmodel.cn 获取。",
+      "textConfig": {
+        "type": "secure",
+        "placeholderText": "请输入 API Key"
+      }
+    },
+    {
+      "identifier": "apiUrl",
+      "type": "text",
+      "title": "API Base URL",
+      "defaultValue": "https://open.bigmodel.cn/api/paas/v4",
+      "desc": "API 基础地址。标准版: https://open.bigmodel.cn/api/paas/v4 ；Coding Plan 等独立端点请自行填写。",
+      "textConfig": {
+        "type": "visible",
+        "placeholderText": "https://open.bigmodel.cn/api/paas/v4"
+      }
+    },
+    {
+      "identifier": "apiPath",
+      "type": "text",
+      "title": "API Path",
+      "defaultValue": "/chat/completions",
+      "desc": "API 路径，一般为 /chat/completions，无需修改。",
+      "textConfig": {
+        "type": "visible",
+        "placeholderText": "/chat/completions"
+      }
+    },
+    {
+      "identifier": "model",
+      "type": "text",
+      "title": "模型名称",
+      "defaultValue": "glm-4-flash",
+      "desc": "使用的模型名称，如 glm-4-flash、glm-4-plus、glm-4-air 等。",
+      "textConfig": {
+        "type": "visible",
+        "placeholderText": "glm-4-flash"
+      }
+    },
+    {
+      "identifier": "thinkingMode",
+      "type": "menu",
+      "title": "Thinking 模式",
+      "defaultValue": "disable",
+      "desc": "是否启用模型的深度思考（Thinking）模式。关闭可显著提升翻译速度。",
+      "menuValues": [
+        {
+          "title": "关闭（推荐翻译场景）",
+          "value": "disable"
+        },
+        {
+          "title": "开启",
+          "value": "enable"
+        }
+      ]
+    },
+    {
+      "identifier": "stream",
+      "type": "menu",
+      "title": "流式输出",
+      "defaultValue": "enable",
+      "desc": "是否启用流式输出，可实时显示翻译结果。",
+      "menuValues": [
+        {
+          "title": "开启（推荐）",
+          "value": "enable"
+        },
+        {
+          "title": "关闭",
+          "value": "disable"
+        }
+      ]
+    },
+    {
+      "identifier": "customSystemPrompt",
+      "type": "text",
+      "title": "自定义 System Prompt",
+      "desc": "自定义系统提示词。留空使用默认翻译提示词。支持变量: ${sourceLang}=源语言, ${targetLang}=目标语言。",
+      "textConfig": {
+        "type": "visible",
+        "height": 80,
+        "placeholderText": "留空使用默认提示词"
+      }
+    },
+    {
+      "identifier": "customUserPrompt",
+      "type": "text",
+      "title": "自定义 User Prompt",
+      "desc": "自定义用户提示词。留空使用默认。支持变量: ${text}=原文, ${sourceLang}=源语言, ${targetLang}=目标语言。",
+      "textConfig": {
+        "type": "visible",
+        "height": 60,
+        "placeholderText": "留空使用默认提示词"
+      }
+    }
+  ]
+}
