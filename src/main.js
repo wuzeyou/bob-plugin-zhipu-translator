@@ -159,46 +159,55 @@ function isPolishMode(query) {
   return query.detectFrom === query.detectTo;
 }
 
+var DEFAULT_TRANSLATE_SYSTEM_PROMPT =
+  "You are a professional translator. " +
+  "Translate the given text from ${sourceLang} to ${targetLang}. " +
+  "Only output the translated text directly, without any explanation, notes, " +
+  "quotation marks, or other wrapping characters. " +
+  "Preserve the original formatting (line breaks, spacing, etc.).";
+
+var DEFAULT_POLISH_SYSTEM_PROMPT =
+  "You are a professional writing assistant. " +
+  "Polish and improve the given ${sourceLang} text: fix grammar, " +
+  "improve word choice, enhance clarity and fluency, while preserving " +
+  "the original meaning and tone. " +
+  "Only output the polished text directly, without any explanation, notes, " +
+  "quotation marks, or other wrapping characters. " +
+  "Preserve the original formatting (line breaks, spacing, etc.).";
+
+var DEFAULT_TRANSLATE_USER_PROMPT = "${text}";
+
+var DEFAULT_POLISH_USER_PROMPT = "${text}";
+
 function buildSystemPrompt(sourceLang, targetLang, query) {
-  var custom = $option.customSystemPrompt;
-  if (custom && custom.trim()) {
-    return replacePromptVars(custom, "", sourceLang, targetLang);
-  }
-
   if (isPolishMode(query)) {
-    return (
-      "You are a professional writing assistant. " +
-      "Polish and improve the given " + sourceLang + " text: fix grammar, " +
-      "improve word choice, enhance clarity and fluency, while preserving " +
-      "the original meaning and tone. " +
-      "Only output the polished text directly, without any explanation, notes, " +
-      "quotation marks, or other wrapping characters. " +
-      "Preserve the original formatting (line breaks, spacing, etc.)."
-    );
+    var polishPrompt = $option.customPolishSystemPrompt;
+    var template = (polishPrompt && polishPrompt.trim()) ? polishPrompt : DEFAULT_POLISH_SYSTEM_PROMPT;
+    return replacePromptVars(template, "", sourceLang, targetLang);
   }
 
-  return (
-    "You are a professional translator. " +
-    "Translate the given text from " + sourceLang + " to " + targetLang + ". " +
-    "Only output the translated text directly, without any explanation, notes, " +
-    "quotation marks, or other wrapping characters. " +
-    "Preserve the original formatting (line breaks, spacing, etc.)."
-  );
+  var translatePrompt = $option.customTranslateSystemPrompt;
+  var template = (translatePrompt && translatePrompt.trim()) ? translatePrompt : DEFAULT_TRANSLATE_SYSTEM_PROMPT;
+  return replacePromptVars(template, "", sourceLang, targetLang);
 }
 
-function buildUserPrompt(text, sourceLang, targetLang) {
-  var custom = $option.customUserPrompt;
-  if (custom && custom.trim()) {
-    return replacePromptVars(custom, text, sourceLang, targetLang);
+function buildUserPrompt(text, sourceLang, targetLang, query) {
+  if (isPolishMode(query)) {
+    var polishUser = $option.customPolishUserPrompt;
+    var template = (polishUser && polishUser.trim()) ? polishUser : DEFAULT_POLISH_USER_PROMPT;
+    return replacePromptVars(template, text, sourceLang, targetLang);
   }
-  return text;
+
+  var translateUser = $option.customTranslateUserPrompt;
+  var template = (translateUser && translateUser.trim()) ? translateUser : DEFAULT_TRANSLATE_USER_PROMPT;
+  return replacePromptVars(template, text, sourceLang, targetLang);
 }
 
 function buildRequestBody(query) {
   var sourceLang = getLangName(query.detectFrom);
   var targetLang = getLangName(query.detectTo);
   var systemPrompt = buildSystemPrompt(sourceLang, targetLang, query);
-  var userPrompt = buildUserPrompt(query.text, sourceLang, targetLang);
+  var userPrompt = buildUserPrompt(query.text, sourceLang, targetLang, query);
   var model = $option.model || "glm-4-flash";
   var isStream = $option.stream === "enable";
   var thinkingEnabled = $option.thinkingMode === "enable";
@@ -330,28 +339,19 @@ function handleStreamTranslate(query) {
         // 处理 thinking/reasoning 内容
         if (delta.reasoning_content) {
           thinkingText += delta.reasoning_content;
+          query.onStream({
+            thinkInfo: { content: thinkingText },
+          });
         }
 
         // 处理实际翻译内容
         if (delta.content) {
           targetText += delta.content;
-        }
-
-        // 流式回调：把 thinking 和翻译拼在一起显示
-        if (delta.reasoning_content || delta.content) {
-          var display = "";
-          if (thinkingText && !targetText) {
-            // 还在思考，直接显示思考内容
-            display = "💭 思考中...\n\n" + thinkingText;
-          } else if (thinkingText && targetText) {
-            // 思考完了，显示翻译结果（思考内容折叠）
-            display = "💭 已思考完毕\n\n" + targetText;
-          } else {
-            display = targetText;
+          var sr = { toParagraphs: [targetText] };
+          if (thinkingText) {
+            sr.thinkInfo = { content: thinkingText };
           }
-          query.onStream({
-            toParagraphs: [display],
-          });
+          query.onStream(sr);
         }
       }
     },

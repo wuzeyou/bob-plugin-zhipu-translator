@@ -99,25 +99,47 @@
       }
     },
     {
-      "identifier": "customSystemPrompt",
+      "identifier": "customTranslateSystemPrompt",
       "type": "text",
-      "title": "自定义 System Prompt",
-      "desc": "自定义系统提示词。留空使用默认。支持变量: ${sourceLang}=源语言, ${targetLang}=目标语言。",
+      "title": "翻译 System Prompt",
+      "desc": "Translation system prompt. Leave empty for default. Variables: ${sourceLang}, ${targetLang}.",
       "textConfig": {
         "type": "visible",
         "height": 80,
-        "placeholderText": "默认翻译: You are a professional translator. Translate the given text from ${sourceLang} to ${targetLang}. Only output the translated text directly...\n默认润色(源=目标语言时): You are a professional writing assistant. Polish and improve the given ${sourceLang} text..."
+        "placeholderText": "You are a professional translator. Translate the given text from ${sourceLang} to ${targetLang}. Only output the translated text directly, without any explanation, notes, quotation marks, or other wrapping characters. Preserve the original formatting (line breaks, spacing, etc.)."
       }
     },
     {
-      "identifier": "customUserPrompt",
+      "identifier": "customTranslateUserPrompt",
       "type": "text",
-      "title": "自定义 User Prompt",
-      "desc": "自定义用户提示词。留空使用默认。支持变量: ${text}=原文, ${sourceLang}=源语言, ${targetLang}=目标语言。",
+      "title": "翻译 User Prompt",
+      "desc": "Translation user prompt. Leave empty for default (sends original text). Variables: ${text}, ${sourceLang}, ${targetLang}.",
       "textConfig": {
         "type": "visible",
         "height": 60,
-        "placeholderText": "默认: 直接发送原文（即 ${text}）"
+        "placeholderText": "${text}"
+      }
+    },
+    {
+      "identifier": "customPolishSystemPrompt",
+      "type": "text",
+      "title": "润色 System Prompt",
+      "desc": "Polish system prompt (used when source = target language). Leave empty for default. Variables: ${sourceLang}, ${targetLang}.",
+      "textConfig": {
+        "type": "visible",
+        "height": 80,
+        "placeholderText": "You are a professional writing assistant. Polish and improve the given ${sourceLang} text: fix grammar, improve word choice, enhance clarity and fluency, while preserving the original meaning and tone. Only output the polished text directly, without any explanation, notes, quotation marks, or other wrapping characters. Preserve the original formatting (line breaks, spacing, etc.)."
+      }
+    },
+    {
+      "identifier": "customPolishUserPrompt",
+      "type": "text",
+      "title": "润色 User Prompt",
+      "desc": "Polish user prompt (used when source = target language). Leave empty for default. Variables: ${text}, ${sourceLang}, ${targetLang}.",
+      "textConfig": {
+        "type": "visible",
+        "height": 60,
+        "placeholderText": "${text}"
       }
     }
   ]
