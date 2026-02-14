@@ -1,0 +1,13 @@
+{
+  "identifier": "com.joewu.bob.zhipu-translator",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "desc": "初始版本：支持智谱 AI 翻译，Coding Plan 独立 Base URL，自定义模型，Thinking 模式开关，流式输出，润色模式，翻译/润色独立 Prompt 设置。",
+      "sha256": "de3e7461f0a99ac171fcdabf4ce00082abbe3bf6bf365384ba3789d85e110152",
+      "url": "https://github.com/wuzeyou/bob-plugin-zhipu-translator/releases/download/v1.0.0/zhipu-translator-v1.0.0.bobplugin",
+      "minBobVersion": "1.15.0",
+      "timestamp": 1739520360000
+    }
+  ]
+}

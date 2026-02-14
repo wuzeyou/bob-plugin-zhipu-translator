@@ -6,7 +6,8 @@
   "summary": "基于智谱 AI (Zhipu/GLM) API 的翻译插件，支持 Coding Plan 独立 Base URL、自定义模型、Thinking 模式开关等。",
   "icon": "133",
   "author": "Joe Wu",
-  "homepage": "https://github.com/nicewu/bob-plugin-zhipu-translator",
+  "homepage": "https://github.com/wuzeyou/bob-plugin-zhipu-translator",
+  "appcast": "https://github.com/wuzeyou/bob-plugin-zhipu-translator/raw/main/appcast.json",
   "minBobVersion": "1.15.0",
   "options": [
     {
