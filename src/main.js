@@ -155,11 +155,28 @@ function replacePromptVars(template, text, sourceLang, targetLang) {
     .replace(/\$\{targetLang\}/g, targetLang || "");
 }
 
-function buildSystemPrompt(sourceLang, targetLang) {
+function isPolishMode(query) {
+  return query.detectFrom === query.detectTo;
+}
+
+function buildSystemPrompt(sourceLang, targetLang, query) {
   var custom = $option.customSystemPrompt;
   if (custom && custom.trim()) {
     return replacePromptVars(custom, "", sourceLang, targetLang);
   }
+
+  if (isPolishMode(query)) {
+    return (
+      "You are a professional writing assistant. " +
+      "Polish and improve the given " + sourceLang + " text: fix grammar, " +
+      "improve word choice, enhance clarity and fluency, while preserving " +
+      "the original meaning and tone. " +
+      "Only output the polished text directly, without any explanation, notes, " +
+      "quotation marks, or other wrapping characters. " +
+      "Preserve the original formatting (line breaks, spacing, etc.)."
+    );
+  }
+
   return (
     "You are a professional translator. " +
     "Translate the given text from " + sourceLang + " to " + targetLang + ". " +
@@ -180,7 +197,7 @@ function buildUserPrompt(text, sourceLang, targetLang) {
 function buildRequestBody(query) {
   var sourceLang = getLangName(query.detectFrom);
   var targetLang = getLangName(query.detectTo);
-  var systemPrompt = buildSystemPrompt(sourceLang, targetLang);
+  var systemPrompt = buildSystemPrompt(sourceLang, targetLang, query);
   var userPrompt = buildUserPrompt(query.text, sourceLang, targetLang);
   var model = $option.model || "glm-4-flash";
   var isStream = $option.stream === "enable";
