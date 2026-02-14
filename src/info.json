@@ -87,6 +87,17 @@
       ]
     },
     {
+      "identifier": "temperature",
+      "type": "text",
+      "title": "Temperature",
+      "defaultValue": "0.2",
+      "desc": "生成温度，越低越稳定，越高越有创意。翻译建议 0.1-0.3，润色可以稍高。范围 0-1。",
+      "textConfig": {
+        "type": "visible",
+        "placeholderText": "0.2"
+      }
+    },
+    {
       "identifier": "customSystemPrompt",
       "type": "text",
       "title": "自定义 System Prompt",

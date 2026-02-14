@@ -214,7 +214,8 @@ function buildRequestBody(query) {
 
   // 温度设置：thinking 模式下某些模型不支持 temperature
   if (!thinkingEnabled) {
-    body.temperature = 0.1;
+    var temp = parseFloat($option.temperature);
+    body.temperature = isNaN(temp) ? 0.2 : Math.max(0, Math.min(1, temp));
   }
 
   // Thinking 模式控制
