@@ -296,6 +296,16 @@ function handleStreamTranslate(query) {
         var delta = data.choices[0].delta;
         if (!delta) continue;
 
+        // 检查流式数据中的错误对象
+        if (data.error) {
+          streamError = {
+            type: "api",
+            message: data.error.message || JSON.stringify(data.error),
+            addition: JSON.stringify(data.error),
+          };
+          return;
+        }
+
         // 处理 thinking/reasoning 内容
         if (delta.reasoning_content) {
           thinkingText += delta.reasoning_content;
@@ -323,18 +333,26 @@ function handleStreamTranslate(query) {
       if (streamError) {
         query.onCompletion({ error: streamError });
       } else if (result.response && result.response.statusCode >= 400) {
-        var errMsg = "HTTP " + result.response.statusCode;
+        var statusCode = result.response.statusCode;
+        var errMsg = "HTTP " + statusCode;
         try {
-          // 尝试从 buffer 中获取错误信息
+          // streamRequest handler 的 resp 不一定有 data
+          // 尝试从 data（如果有）或 buffer 残留中获取错误信息
           if (result.data && result.data.error) {
             errMsg = result.data.error.message || JSON.stringify(result.data.error);
+          } else if (parser.buffer) {
+            // buffer 里可能有未解析的错误 JSON
+            var bufData = JSON.parse(parser.buffer);
+            if (bufData && bufData.error) {
+              errMsg = bufData.error.message || JSON.stringify(bufData.error);
+            }
           }
         } catch (e) {}
         query.onCompletion({
           error: {
-            type: result.response.statusCode === 401 ? "secretKey" : "api",
+            type: statusCode === 401 ? "secretKey" : "api",
             message: errMsg,
-            addition: "Status: " + result.response.statusCode,
+            addition: "Status: " + statusCode,
           },
         });
       } else {
