@@ -330,24 +330,26 @@ function handleStreamTranslate(query) {
         // 处理 thinking/reasoning 内容
         if (delta.reasoning_content) {
           thinkingText += delta.reasoning_content;
+          // 流式阶段：thinking 内容直接放 toParagraphs 显示
+          query.onStream({
+            toParagraphs: ["💭 思考中...\n" + thinkingText],
+          });
         }
 
         // 处理实际翻译内容
         if (delta.content) {
           targetText += delta.content;
-        }
-
-        // 每次有新数据都回调，把 thinking 放 <think> 标签里让 Bob 自动拆分
-        if (delta.reasoning_content || delta.content) {
-          var streamText = "";
+          // 有 thinking 时拼在一起显示，没有就只显示翻译
           if (thinkingText) {
-            streamText += "<think>" + thinkingText + "</think>";
+            query.onStream({
+              toParagraphs: ["<think>" + thinkingText + "</think>" + targetText],
+              thinkInfo: { splitThinkTag: true },
+            });
+          } else {
+            query.onStream({
+              toParagraphs: [targetText],
+            });
           }
-          streamText += targetText;
-          query.onStream({
-            toParagraphs: [streamText],
-            thinkInfo: { splitThinkTag: true },
-          });
         }
       }
     },
