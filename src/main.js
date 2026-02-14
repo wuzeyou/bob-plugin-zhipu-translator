@@ -330,26 +330,21 @@ function handleStreamTranslate(query) {
         // 处理 thinking/reasoning 内容
         if (delta.reasoning_content) {
           thinkingText += delta.reasoning_content;
-          // 流式阶段：thinking 内容直接放 toParagraphs 显示
+          // Bob 1.15.0 文档: "thinkInfo 有值，toParagraphs 没有值，也可以被正常渲染"
+          // 关键：toParagraphs 字段完全不传，而非传空数组
           query.onStream({
-            toParagraphs: ["💭 思考中...\n" + thinkingText],
+            thinkInfo: { content: thinkingText },
           });
         }
 
         // 处理实际翻译内容
         if (delta.content) {
           targetText += delta.content;
-          // 有 thinking 时拼在一起显示，没有就只显示翻译
+          var sr = { toParagraphs: [targetText] };
           if (thinkingText) {
-            query.onStream({
-              toParagraphs: ["<think>" + thinkingText + "</think>" + targetText],
-              thinkInfo: { splitThinkTag: true },
-            });
-          } else {
-            query.onStream({
-              toParagraphs: [targetText],
-            });
+            sr.thinkInfo = { content: thinkingText };
           }
+          query.onStream(sr);
         }
       }
     },
@@ -381,19 +376,15 @@ function handleStreamTranslate(query) {
         });
       } else {
         // 流结束，输出最终结果
-        var finalText = "";
+        var finalResult = {
+          from: query.detectFrom,
+          to: query.detectTo,
+          toParagraphs: [targetText || ""],
+        };
         if (thinkingText) {
-          finalText += "<think>" + thinkingText + "</think>";
+          finalResult.thinkInfo = { content: thinkingText };
         }
-        finalText += targetText;
-        query.onCompletion({
-          result: {
-            from: query.detectFrom,
-            to: query.detectTo,
-            toParagraphs: [finalText],
-            thinkInfo: thinkingText ? { splitThinkTag: true } : undefined,
-          },
-        });
+        query.onCompletion({ result: finalResult });
       }
     },
   });
