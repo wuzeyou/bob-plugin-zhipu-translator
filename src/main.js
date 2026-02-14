@@ -330,21 +330,28 @@ function handleStreamTranslate(query) {
         // 处理 thinking/reasoning 内容
         if (delta.reasoning_content) {
           thinkingText += delta.reasoning_content;
-          // Bob 1.15.0 文档: "thinkInfo 有值，toParagraphs 没有值，也可以被正常渲染"
-          // 关键：toParagraphs 字段完全不传，而非传空数组
-          query.onStream({
-            thinkInfo: { content: thinkingText },
-          });
         }
 
         // 处理实际翻译内容
         if (delta.content) {
           targetText += delta.content;
-          var sr = { toParagraphs: [targetText] };
-          if (thinkingText) {
-            sr.thinkInfo = { content: thinkingText };
+        }
+
+        // 流式回调：把 thinking 和翻译拼在一起显示
+        if (delta.reasoning_content || delta.content) {
+          var display = "";
+          if (thinkingText && !targetText) {
+            // 还在思考，直接显示思考内容
+            display = "💭 思考中...\n\n" + thinkingText;
+          } else if (thinkingText && targetText) {
+            // 思考完了，显示翻译结果（思考内容折叠）
+            display = "💭 已思考完毕\n\n" + targetText;
+          } else {
+            display = targetText;
           }
-          query.onStream(sr);
+          query.onStream({
+            toParagraphs: [display],
+          });
         }
       }
     },
@@ -376,15 +383,26 @@ function handleStreamTranslate(query) {
         });
       } else {
         // 流结束，输出最终结果
-        var finalResult = {
-          from: query.detectFrom,
-          to: query.detectTo,
-          toParagraphs: [targetText || ""],
-        };
+        var finalDisplay = targetText || "";
         if (thinkingText) {
-          finalResult.thinkInfo = { content: thinkingText };
+          // 最终结果用 thinkInfo 展示思考过程（折叠 UI）
+          query.onCompletion({
+            result: {
+              from: query.detectFrom,
+              to: query.detectTo,
+              toParagraphs: [finalDisplay],
+              thinkInfo: { content: thinkingText },
+            },
+          });
+        } else {
+          query.onCompletion({
+            result: {
+              from: query.detectFrom,
+              to: query.detectTo,
+              toParagraphs: [finalDisplay],
+            },
+          });
         }
-        query.onCompletion({ result: finalResult });
       }
     },
   });
