@@ -330,22 +330,24 @@ function handleStreamTranslate(query) {
         // 处理 thinking/reasoning 内容
         if (delta.reasoning_content) {
           thinkingText += delta.reasoning_content;
-          query.onStream({
-            thinkInfo: { content: thinkingText },
-            toParagraphs: [""],
-          });
         }
 
         // 处理实际翻译内容
         if (delta.content) {
           targetText += delta.content;
-          var streamResult = {
-            toParagraphs: [targetText],
-          };
+        }
+
+        // 每次有新数据都回调，把 thinking 放 <think> 标签里让 Bob 自动拆分
+        if (delta.reasoning_content || delta.content) {
+          var streamText = "";
           if (thinkingText) {
-            streamResult.thinkInfo = { content: thinkingText };
+            streamText += "<think>" + thinkingText + "</think>";
           }
-          query.onStream(streamResult);
+          streamText += targetText;
+          query.onStream({
+            toParagraphs: [streamText],
+            thinkInfo: { splitThinkTag: true },
+          });
         }
       }
     },
@@ -377,15 +379,19 @@ function handleStreamTranslate(query) {
         });
       } else {
         // 流结束，输出最终结果
-        var finalResult = {
-          from: query.detectFrom,
-          to: query.detectTo,
-          toParagraphs: targetText ? [targetText] : [""],
-        };
+        var finalText = "";
         if (thinkingText) {
-          finalResult.thinkInfo = { content: thinkingText };
+          finalText += "<think>" + thinkingText + "</think>";
         }
-        query.onCompletion({ result: finalResult });
+        finalText += targetText;
+        query.onCompletion({
+          result: {
+            from: query.detectFrom,
+            to: query.detectTo,
+            toParagraphs: [finalText],
+            thinkInfo: thinkingText ? { splitThinkTag: true } : undefined,
+          },
+        });
       }
     },
   });
