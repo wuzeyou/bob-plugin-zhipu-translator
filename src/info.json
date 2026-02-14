@@ -16,6 +16,7 @@
       "desc": "智谱 AI 的 API Key。在 open.bigmodel.cn 获取。",
       "textConfig": {
         "type": "secure",
+        "height": 40,
         "placeholderText": "请输入 API Key"
       }
     },
@@ -101,11 +102,11 @@
       "identifier": "customSystemPrompt",
       "type": "text",
       "title": "自定义 System Prompt",
-      "desc": "自定义系统提示词。留空使用默认翻译提示词。支持变量: ${sourceLang}=源语言, ${targetLang}=目标语言。",
+      "desc": "自定义系统提示词。留空使用默认。支持变量: ${sourceLang}=源语言, ${targetLang}=目标语言。",
       "textConfig": {
         "type": "visible",
         "height": 80,
-        "placeholderText": "留空使用默认提示词"
+        "placeholderText": "默认翻译: You are a professional translator. Translate the given text from ${sourceLang} to ${targetLang}. Only output the translated text directly...\n默认润色(源=目标语言时): You are a professional writing assistant. Polish and improve the given ${sourceLang} text..."
       }
     },
     {
@@ -116,7 +117,7 @@
       "textConfig": {
         "type": "visible",
         "height": 60,
-        "placeholderText": "留空使用默认提示词"
+        "placeholderText": "默认: 直接发送原文（即 ${text}）"
       }
     }
   ]
